@@ -31,7 +31,7 @@ from trackma.ui.qt.accounts import AccountDialog
 from trackma.ui.qt.add import AddDialog
 from trackma.ui.qt.details import DetailsDialog
 from trackma.ui.qt.settings import SettingsDialog
-from trackma.ui.qt.util import FilterBar, getIcon
+from trackma.ui.qt.util import FilterBar, getIcon, getAdjustedPalette
 from trackma.ui.qt.widgets import ShowsTableView
 from trackma.ui.qt.workers import EngineWorker, ImageWorker
 
@@ -61,6 +61,9 @@ class MainWindow(QMainWindow):
         # Load QT specific configuration
         self.configfile = utils.to_config_path('ui-qt.json')
         self.config = utils.parse_config(self.configfile, utils.qt_defaults)
+
+        # Adjust colors depending on dark or light theme
+        self.colors = getAdjustedPalette(self.config['custom_colors'])
 
         # Build UI
         if os.name != "nt":
@@ -277,7 +280,7 @@ class MainWindow(QMainWindow):
         self.notebook = QTabBar()
         self.notebook.currentChanged.connect(self.s_tab_changed)
 
-        self.view = ShowsTableView(palette=self.config['colors'])
+        self.view = ShowsTableView(palette=self.colors)
         self.view.context_menu = self.menu_show_context
         self.view.horizontalHeader().customContextMenuRequested.connect(
             self.s_show_menu_columns)

@@ -23,7 +23,7 @@ from PyQt6.QtWidgets import (QAbstractItemView, QCheckBox, QColorDialog, QComboB
 from trackma import utils
 from trackma.ui.qt.delegates import ShowsTableDelegate
 from trackma.ui.qt.themedcolorpicker import ThemedColorPicker
-from trackma.ui.qt.util import FilterBar, getColor, getIcon
+from trackma.ui.qt.util import FilterBar, getColor, getIcon, getAdjustedPalette
 
 
 class SettingsDialog(QDialog):
@@ -449,9 +449,13 @@ class SettingsDialog(QDialog):
                 self.syscolor_buttons.append(QPushButton('System Colors'))
                 self.syscolor_buttons[-1].clicked.connect(
                     self.s_color_picker(key2, True))
+                self.syscolor_buttons.append(QPushButton('Clear'))
+                self.syscolor_buttons[-1].clicked.connect(
+                    self.s_color_clear(key2))
                 page_layout.addWidget(QLabel(label),             col, 0, 1, 1)
                 page_layout.addWidget(self.color_buttons[-1],    col, 1, 1, 1)
-                page_layout.addWidget(self.syscolor_buttons[-1], col, 2, 1, 1)
+                page_layout.addWidget(self.syscolor_buttons[-2], col, 2, 1, 1)
+                page_layout.addWidget(self.syscolor_buttons[-1], col, 3, 1, 1)
                 col += 1
             page.setLayout(page_layout)
             tw_scheme.addTab(page, tab_title)
@@ -602,7 +606,7 @@ class SettingsDialog(QDialog):
         self.start_in_tray.setEnabled(self.tray_icon.isChecked())
         self.notifications.setEnabled(self.tray_icon.isChecked())
 
-        self.color_values = self.config['colors'].copy()
+        self.custom_colors = self.config['custom_colors'].copy()
 
         self.tracker_type_change(None)
 
@@ -709,7 +713,7 @@ class SettingsDialog(QDialog):
             self.ep_bar_style.currentIndex())
         self.config['episodebar_text'] = self.ep_bar_text.isChecked()
 
-        self.config['colors'] = self.color_values
+        self.config['custom_colors'] = self.custom_colors
 
         utils.save_config(self.config, self.configfile)
 
@@ -818,24 +822,33 @@ class SettingsDialog(QDialog):
 
         self.contents.setCurrentIndex(self.category_list.row(new))
 
+    def s_color_clear(self, key):
+        return lambda: self.color_clear(key)
+
+    def color_clear(self, key):
+        if key in self.custom_colors:
+            del self.custom_colors[key]
+            self.update_colors()
+
     def s_color_picker(self, key, system):
         return lambda: self.color_picker(key, system)
 
     def color_picker(self, key, system):
         if system is True:
-            current = self.color_values[key]
+            current = self.current_colors[key]
             result = ThemedColorPicker.do()
             if result is not None and result is not current:
-                self.color_values[key] = result
+                self.custom_colors[key] = result
                 self.update_colors()
         else:
-            current = getColor(self.color_values[key])
+            current = getColor(self.current_colors[key])
             result = QColorDialog.getColor(current)
             if result.isValid() and result is not current:
-                self.color_values[key] = str(result.name())
+                self.custom_colors[key] = str(result.name())
                 self.update_colors()
 
     def update_colors(self):
+        self.current_colors = getAdjustedPalette(self.custom_colors)
         for ((key, label), color) in zip(self.colors['rows']+self.colors['progress'], self.color_buttons):
             color.setStyleSheet('background-color: ' +
-                                getColor(self.color_values[key]).name())
+                                getColor(self.current_colors[key]).name())
