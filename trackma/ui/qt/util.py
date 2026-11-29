@@ -45,7 +45,7 @@ def getAdjustedPalette(newpalette: dict) -> dict:
     fg = app_palette.color(QtGui.QPalette.ColorRole.WindowText)
     is_dark = bg.lightness() < fg.lightness()
 
-    if not is_dark:
+    if is_dark:
         default = {
             'is_airing': '#355a5a',
             'is_playing': '#323269',
