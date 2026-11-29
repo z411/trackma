@@ -30,7 +30,7 @@ import time
 import uuid
 from enum import Enum, auto
 
-VERSION = '0.10.4'
+VERSION = '0.11'
 
 DATADIR = os.path.dirname(__file__) + '/data'
 
@@ -718,18 +718,7 @@ qt_defaults = {
     'episodebar_text': False,
     'filter_bar_position': 2,
     'filter_global': False,
-    'colors': {
-        'is_airing': '#D2FAFA',
-        'is_playing': '#9696FA',
-        'is_queued': '#D2FAD2',
-        'new_episode': '#FAFA82',
-        'not_aired': '#FAFAD2',
-        'progress_bg': '#F5F5F5',
-        'progress_fg': '#74C0FA',
-        'progress_sub_bg': '#D2D2D2',
-        'progress_sub_fg': '#5187B1',
-        'progress_complete': '#00D200',
-    },
+    'custom_colors': {},
     'sort_index': 1,
     'sort_order': 0,
 }
