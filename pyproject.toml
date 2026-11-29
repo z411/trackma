@@ -43,13 +43,13 @@ qt = [
     "pyqt6>=6.2.0,<7",
     "pillow>=11.0.0,<12",
 ]
-curses = ["urwid>=2.1.2,<3"]
+curses = ["urwid>=2.1.2"]
 ui = [
     "pygobject>=3.42.1,<4",
     "pycairo>=1.20.0,<2",
     "pillow>=11.0.0,<12",
     "pyqt6>=6.2.0,<7",
-    "urwid>=2.1.2,<3",
+    "urwid>=2.1.2",
 ]
 trackers = [
     "inotify>=0.2.10,<0.3",
