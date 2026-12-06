@@ -35,11 +35,13 @@ class PollingTracker(tracker.TrackerBase):
 
         try:
             output = subprocess.check_output(cmd, text=True)
+        except subprocess.CalledProcessError as e:
+            if e.returncode == 1:
+                # No open handles found
+                return None
         except (OSError, subprocess.CalledProcessError) as e:
             self.msg.warn("Couldn't execute lsof. Disabling tracker.")
             self.msg.warn("lsof error: " + str(e))
-            self.msg.debug(str(e.returncode))
-            self.msg.debug(str(e.output))
             self.disable()
             return None
 
