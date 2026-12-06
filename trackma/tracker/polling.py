@@ -28,22 +28,25 @@ class PollingTracker(tracker.TrackerBase):
     def get_playing_file(self, watch_dirs, players):
         cmd = [
             'lsof',
-            '-a',  # cause selection options to be AND-combined
             '-w',  # suppress warnings (the man-page is ambiguous here but it's -w)
             '-F', 'n',  # output only the name
             '-c', f'/{players}/',  # match process (extended regex)
         ]
-        for path in watch_dirs:
-            cmd.extend(['+D', path])  # or-combined, recursive path lookup
+
         try:
             output = subprocess.check_output(cmd, text=True)
-        except OSError:
+        except (OSError, subprocess.CalledProcessError) as e:
             self.msg.warn("Couldn't execute lsof. Disabling tracker.")
+            self.msg.warn("lsof error: " + str(e))
+            self.msg.debug(str(e.returncode))
+            self.msg.debug(str(e.output))
             self.disable()
             return None
 
         for line in output.splitlines():
-            if line[0] == 'n' and utils.is_media(line):
+            if line[0] == 'n' and utils.is_media(line) and \
+                line[1:].startswith(tuple(watch_dirs)):
+
                 return os.path.basename(line[1:])
 
         return None
