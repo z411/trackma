@@ -19,7 +19,11 @@ import urllib.error
 import urllib.request
 from io import BytesIO
 
-from PIL import Image
+try:
+    from PIL import Image
+except:
+    pass # __init__ already warns about this
+
 from PyQt6 import QtCore
 
 from trackma import utils

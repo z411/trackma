@@ -849,7 +849,7 @@ class MainWindow(QMainWindow):
                     self.show_image.setText('Waiting...')
                     self.image_timer.start()
                 else:
-                    self.show_image.setText('Not available')
+                    self.show_image.setText('Not available\n(needs PIL)')
         else:
             self.show_image.setText('No image')
 
